@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // The dataset is read with fs at runtime for on-demand company pages,
   // so make sure it ships with every server function.
   outputFileTracingIncludes: {
-    "/**": ["./src/data/companies.json"],
+    "/**": ["./src/data/companies.json", "./src/assets/fonts/*.ttf"],
   },
   // The explorer moved to the homepage; keep old links (and their filters) working.
   async redirects() {

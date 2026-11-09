@@ -6,7 +6,7 @@
  * whole directory at a few hundred KB gzipped, so the explorer can filter and
  * facet 6k+ companies instantly without a server round trip.
  */
-import { LOGO_PREFIX } from "./constants";
+import { isNewCompany, LOGO_PREFIX } from "./constants";
 import type { CompanyLite, Season, Stage, Status } from "./types";
 
 type Row = [
@@ -27,10 +27,12 @@ type Row = [
   flags: number,
   partner: number,
   formerNames: string[],
+  /** days since epoch the company was listed on YC (0 = unknown) */
+  launchDay: number,
 ];
 
 export interface LiteIndex {
-  v: 1;
+  v: 2;
   updatedAt: string;
   batches: [name: string, year: number | null, season: string | null, order: number][];
   statuses: string[];
@@ -108,11 +110,12 @@ export function encodeIndex(companies: CompanyLite[], updatedAt: string): LiteIn
       flags,
       partners.id(c.partner),
       c.formerNames,
+      c.launchedAt ? Math.floor(c.launchedAt / 86400) : 0,
     ];
   });
 
   return {
-    v: 1,
+    v: 2,
     updatedAt,
     batches,
     statuses: statuses.list,
@@ -132,6 +135,7 @@ export function decodeIndex(ix: LiteIndex): CompanyLite[] {
   return ix.rows.map((r) => {
     const [name, year, season, order] = ix.batches[r[4]];
     const flags = r[14];
+    const launchedAt = r[17] ? r[17] * 86400 : null;
     return {
       slug: r[0],
       name: r[1],
@@ -156,6 +160,8 @@ export function decodeIndex(ix: LiteIndex): CompanyLite[] {
       remote: flags & F_FULLY_REMOTE ? "Fully remote" : flags & F_PARTLY_REMOTE ? "Partly remote" : null,
       partner: at(ix.partners, r[15]),
       formerNames: r[16],
+      launchedAt,
+      isNew: isNewCompany(launchedAt, ix.updatedAt),
     };
   });
 }

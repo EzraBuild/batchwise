@@ -19,13 +19,14 @@ export const LIST_FACETS = [
 ] as const;
 export type ListFacet = (typeof LIST_FACETS)[number];
 
-export const FLAGS = ["hiring", "top", "nonprofit", "remote"] as const;
+export const FLAGS = ["hiring", "top", "nonprofit", "remote", "new"] as const;
 export type Flag = (typeof FLAGS)[number];
 
 export const SORTS = [
   { id: "relevance", label: "Best match" },
   { id: "newest", label: "Newest batch" },
   { id: "oldest", label: "Oldest batch" },
+  { id: "added", label: "Recently added" },
   { id: "team", label: "Largest team" },
   { id: "name", label: "Name A–Z" },
 ] as const;
@@ -58,6 +59,7 @@ export const EMPTY_FILTERS: Filters = {
   top: false,
   nonprofit: false,
   remote: false,
+  new: false,
 };
 
 const year = (v: string | null) => {

@@ -69,4 +69,8 @@ export type CompanyLite = Pick<
   | "remote"
   | "partner"
   | "formerNames"
->;
+  | "launchedAt"
+> & {
+  /** Listed in the YC directory within NEW_WINDOW_DAYS of the data sync. */
+  isNew: boolean;
+};

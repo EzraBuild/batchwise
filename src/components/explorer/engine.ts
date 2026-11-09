@@ -26,6 +26,7 @@ const DIMS = [
   "top",
   "remote",
   "nonprofit",
+  "new",
 ] as const;
 type Dim = (typeof DIMS)[number];
 const BIT = Object.fromEntries(DIMS.map((d, i) => [d, 1 << i])) as Record<Dim, number>;
@@ -46,6 +47,7 @@ export interface FacetCounts {
   top: number;
   remote: number;
   nonprofit: number;
+  new: number;
 }
 
 const inc = <K>(m: Map<K, number>, k: K | null | undefined) => {
@@ -85,6 +87,7 @@ export function runQuery(data: CompanyLite[], f: Filters) {
     top: 0,
     remote: 0,
     nonprofit: 0,
+    new: 0,
   };
   const results: CompanyLite[] = [];
 
@@ -109,6 +112,7 @@ export function runQuery(data: CompanyLite[], f: Filters) {
     if (f.top && !c.topCompany) mask |= BIT.top;
     if (f.remote && !c.remote) mask |= BIT.remote;
     if (f.nonprofit && !c.nonprofit) mask |= BIT.nonprofit;
+    if (f.new && !c.isNew) mask |= BIT.new;
 
     if (mask === 0) results.push(c);
 
@@ -133,6 +137,7 @@ export function runQuery(data: CompanyLite[], f: Filters) {
     if (only("top") && c.topCompany) facets.top++;
     if (only("remote") && c.remote) facets.remote++;
     if (only("nonprofit") && c.nonprofit) facets.nonprofit++;
+    if (only("new") && c.isNew) facets.new++;
   }
 
   const sort = f.sort === "relevance" && !q ? "newest" : f.sort;
@@ -143,6 +148,8 @@ export function runQuery(data: CompanyLite[], f: Filters) {
     results.sort((a, b) => b.batchOrder - a.batchOrder || Number(b.topCompany) - Number(a.topCompany) || a.name.localeCompare(b.name));
   } else if (sort === "oldest") {
     results.sort((a, b) => (a.batchOrder || 1e9) - (b.batchOrder || 1e9) || a.name.localeCompare(b.name));
+  } else if (sort === "added") {
+    results.sort((a, b) => (b.launchedAt ?? 0) - (a.launchedAt ?? 0) || a.name.localeCompare(b.name));
   } else if (sort === "team") {
     results.sort((a, b) => (b.teamSize ?? 0) - (a.teamSize ?? 0) || a.name.localeCompare(b.name));
   } else if (sort === "name") {

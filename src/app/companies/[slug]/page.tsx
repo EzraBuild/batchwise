@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Briefcase, Globe, MapPin, Star, Users } from "lucide-react";
 import { ColumnChart } from "@/components/charts/series-charts";
 import { CompanyLogo } from "@/components/ui/company-logo";
+import { CompareToggle, SaveButton } from "@/components/ui/list-buttons";
 import {
   Breadcrumbs,
   ButtonLink,
@@ -18,7 +19,7 @@ import {
 import { STATUS_COLOR, STATUS_HINT } from "@/lib/constants";
 import { getCompanies, getCompany, similarCompanies } from "@/lib/data";
 import { exploreHref } from "@/lib/filters";
-import { batchSlug, hostname, num, pct, slugify } from "@/lib/format";
+import { batchSlug, hostname, jobsUrl, num, pct, slugify } from "@/lib/format";
 import { countBy, isAI, statusCounts, top, trendEndYear } from "@/lib/stats";
 import type { Company } from "@/lib/types";
 
@@ -123,16 +124,24 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             )}
             {c.nonprofit && <Chip>Nonprofit</Chip>}
           </div>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          {c.website && (
-            <ButtonLink href={c.website} external variant="primary">
-              <Globe className="size-4" /> Website
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {c.hiring && (
+              <ButtonLink href={jobsUrl(c.slug)} external variant="primary">
+                <Briefcase className="size-4" /> View open roles
+              </ButtonLink>
+            )}
+            {c.website && (
+              <ButtonLink href={c.website} external variant={c.hiring ? "secondary" : "primary"}>
+                <Globe className="size-4" /> Website
+              </ButtonLink>
+            )}
+            <ButtonLink href={`https://www.ycombinator.com/companies/${c.slug}`} external>
+              YC profile <ArrowUpRight className="size-3.5" />
             </ButtonLink>
-          )}
-          <ButtonLink href={`https://www.ycombinator.com/companies/${c.slug}`} external>
-            YC profile <ArrowUpRight className="size-3.5" />
-          </ButtonLink>
+            <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
+            <SaveButton slug={c.slug} name={c.name} labeled />
+            <CompareToggle slug={c.slug} name={c.name} labeled />
+          </div>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { isNewCompany } from "./constants";
 import { batchSlug, slugify } from "./format";
 import { countBy, summarizeBatches, top, type BatchSummary } from "./stats";
 import type { Company, CompanyLite, Dataset } from "./types";
@@ -61,6 +62,8 @@ export function toLite(c: Company): CompanyLite {
     remote: c.remote,
     partner: c.partner,
     formerNames: c.formerNames,
+    launchedAt: c.launchedAt,
+    isNew: isNewCompany(c.launchedAt, getDataset().updatedAt),
   };
 }
 
