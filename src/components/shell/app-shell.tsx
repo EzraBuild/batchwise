@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { Menu, Search, X } from "lucide-react";
+import { Bookmark, GitCompareArrows, Menu, Search, X } from "lucide-react";
 import { Suspense, useState } from "react";
+import { CompareTray } from "@/components/lists/compare-tray";
+import { savedStore, useList } from "@/lib/lists";
 import { CommandMenuProvider, useCommandMenu } from "./command-menu";
 import { ActiveNavLinks, NavLinks, SHORTCUTS } from "./nav";
 
@@ -31,6 +33,24 @@ function SearchButton() {
       <span className="hidden md:inline">Search</span>
       <kbd className="hidden rounded border border-line px-1.5 text-[10.5px] font-medium md:inline">Ctrl K</kbd>
     </button>
+  );
+}
+
+function SavedLink() {
+  const count = useList(savedStore).length;
+  return (
+    <Link
+      href="/saved"
+      aria-label={`Saved companies${count ? ` (${count})` : ""}`}
+      title="Saved"
+      className="relative flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13.5px] font-medium text-ink-2 hover:bg-card hover:text-ink"
+    >
+      <Bookmark className="size-[17px]" strokeWidth={1.8} />
+      <span className="hidden lg:inline">Saved</span>
+      {count > 0 && (
+        <span className="tabular rounded-full bg-brand px-1.5 text-[10.5px] leading-[18px] font-semibold text-white">{count}</span>
+      )}
+    </Link>
   );
 }
 
@@ -62,7 +82,11 @@ function MobileMenu() {
             <ActiveNavLinks vertical onNavigate={() => setOpen(false)} />
           </Suspense>
           <div className="mt-2 border-t border-line pt-2">
-            {SHORTCUTS.map(({ href, label, icon: Icon }) => (
+            {[
+              ...SHORTCUTS,
+              { href: "/saved", label: "Saved companies", icon: Bookmark },
+              { href: "/compare", label: "Compare", icon: GitCompareArrows },
+            ].map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
@@ -103,6 +127,7 @@ export function AppShell({
             </Suspense>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
+            <SavedLink />
             <SearchButton />
             <MobileMenu />
           </div>
@@ -110,6 +135,9 @@ export function AppShell({
       </header>
 
       <main className="min-h-[calc(100dvh-64px)]">{children}</main>
+      <Suspense fallback={null}>
+        <CompareTray />
+      </Suspense>
 
       <footer className="border-t border-line/70">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2 px-4 py-8 text-[12.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
