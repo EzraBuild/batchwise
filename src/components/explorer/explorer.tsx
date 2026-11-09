@@ -222,7 +222,9 @@ export function ExplorerFallback({
       <div className="mx-auto max-w-[680px]">
         <SearchBox value="" readOnly />
       </div>
-      <QuickChips f={EMPTY_FILTERS} quick={quickFilters(latestBatch)} />
+      <QuickChips f={EMPTY_FILTERS} quick={quickFilters(latestBatch)}>
+        <SurpriseButton />
+      </QuickChips>
       <div className="mt-12 flex flex-wrap items-center gap-2 py-3">
         {FILTER_LABELS.map((l) => (
           <span
