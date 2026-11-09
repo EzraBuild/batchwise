@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Briefcase, Layers, RotateCcw, Search, Sparkles, Trophy, X, type LucideIcon } from "lucide-react";
+import { Briefcase, CalendarPlus, Layers, Loader2, RotateCcw, Search, Sparkles, Trophy, Undo2, WandSparkles, X, type LucideIcon } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { PillSelect } from "@/components/charts/switch-bar-list";
+import { SurpriseButton } from "@/components/ui/surprise-button";
 import { STATUS_COLOR, STATUS_HINT, STATUSES, TEAM_SIZES } from "@/lib/constants";
 import {
   EMPTY_FILTERS,
@@ -29,30 +30,71 @@ const AI_WAVE = ["AI", "Generative AI"];
 
 /* ------------------------------------------------------------ hero bits --- */
 
-function SearchBox({ value, onChange, readOnly }: { value: string; onChange?: (v: string) => void; readOnly?: boolean }) {
+type AiState = { status: "idle" | "loading" | "error" | "done"; message?: string; prev?: Filters };
+
+function SearchBox({
+  value,
+  onChange,
+  readOnly,
+  onAsk,
+  ai,
+}: {
+  value: string;
+  onChange?: (v: string) => void;
+  readOnly?: boolean;
+  onAsk?: () => void;
+  ai?: AiState;
+}) {
+  const words = value.trim().split(/\s+/).filter(Boolean).length;
+  const loading = ai?.status === "loading";
   return (
-    <label className="relative flex h-14 w-full items-center rounded-2xl bg-raised shadow-[0_0_0_1px_var(--line),0_10px_30px_-12px_rgb(15_26_20/0.18)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--brand),0_10px_30px_-12px_rgb(15_26_20/0.18)]">
-      <Search className="pointer-events-none absolute left-5 size-5 text-muted" />
-      <span className="sr-only">Search companies</span>
-      <input
-        type="search"
-        value={value}
-        readOnly={readOnly}
-        onChange={(e) => onChange?.(e.target.value)}
-        placeholder="Search startups by name, product, tag or city…"
-        className="h-full w-full rounded-2xl bg-transparent pr-12 pl-13 text-[15px] text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
-      />
-      {value && onChange && (
-        <button
-          type="button"
-          aria-label="Clear search"
-          onClick={() => onChange("")}
-          className="absolute right-3 flex size-8 items-center justify-center rounded-lg text-muted hover:bg-card hover:text-ink"
-        >
-          <X className="size-4" />
-        </button>
+    <div>
+      <label className="relative flex h-14 w-full items-center rounded-2xl bg-raised shadow-[0_0_0_1px_var(--line),0_10px_30px_-12px_rgb(15_26_20/0.18)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--brand),0_10px_30px_-12px_rgb(15_26_20/0.18)]">
+        <Search className="pointer-events-none absolute left-5 size-5 text-muted" />
+        <span className="sr-only">Search companies</span>
+        <input
+          type="search"
+          value={value}
+          readOnly={readOnly}
+          onChange={(e) => onChange?.(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && onAsk && words >= 3 && !loading) {
+              e.preventDefault();
+              onAsk();
+            }
+          }}
+          placeholder={onAsk ? "Search startups, or describe what you're looking for…" : "Search startups by name, product, tag or city…"}
+          className="h-full w-full min-w-0 rounded-2xl bg-transparent pr-2 pl-13 text-[15px] text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+        />
+        {value && onChange && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => onChange("")}
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-card hover:text-ink"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+        {onAsk && (
+          <button
+            type="button"
+            onClick={onAsk}
+            disabled={loading || value.trim().length < 3}
+            title="Let AI turn your sentence into filters"
+            className="mr-2 ml-1 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-35"
+          >
+            {loading ? <Loader2 className="size-4 animate-spin" /> : <WandSparkles className="size-4" />}
+            <span className="hidden sm:inline">Ask AI</span>
+          </button>
+        )}
+      </label>
+      {onAsk && words >= 3 && ai?.status !== "done" && ai?.status !== "error" && !loading && (
+        <p className="mt-2 text-center text-[12px] text-muted">
+          Press <kbd className="rounded border border-line px-1 text-[11px]">Enter</kbd> to let AI turn this into filters
+        </p>
       )}
-    </label>
+    </div>
   );
 }
 
@@ -102,6 +144,14 @@ function quickFilters(latestBatch: string): Quick[] {
           : { tag: [...new Set([...f.tag, ...AI_WAVE])] },
     },
     {
+      id: "new",
+      label: "Just added",
+      icon: CalendarPlus,
+      href: exploreHref({ new: true, sort: "added" }),
+      active: (f) => f.new,
+      toggle: (f) => ({ new: !f.new, sort: !f.new ? "added" : "relevance" }),
+    },
+    {
       id: "latest",
       label: latestBatch,
       icon: Layers,
@@ -112,9 +162,19 @@ function quickFilters(latestBatch: string): Quick[] {
   ];
 }
 
-function QuickChips({ f, quick, onPick }: { f: Filters; quick: Quick[]; onPick?: (q: Quick) => void }) {
+function QuickChips({
+  f,
+  quick,
+  onPick,
+  children,
+}: {
+  f: Filters;
+  quick: Quick[];
+  onPick?: (q: Quick) => void;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="mt-5 flex flex-wrap justify-center gap-2">
+    <div className="mx-auto mt-5 flex max-w-[940px] flex-wrap justify-center gap-2">
       {quick.map((q) => {
         const on = q.active(f);
         const cls = cn(
@@ -139,6 +199,7 @@ function QuickChips({ f, quick, onPick }: { f: Filters; quick: Quick[]; onPick?:
           </Link>
         );
       })}
+      {children}
     </div>
   );
 }
@@ -146,13 +207,22 @@ function QuickChips({ f, quick, onPick }: { f: Filters; quick: Quick[]; onPick?:
 const FILTER_LABELS = ["Year", "Batch", "Industry", "Location", "Status", "Team size", "Tags", "More"];
 
 /** Static stand-in shown in the prerendered HTML until the explorer hydrates. */
-export function ExplorerFallback({ initial, total, latestBatch }: { initial: CompanyLite[]; total: number; latestBatch: string }) {
+export function ExplorerFallback({
+  initial,
+  total,
+  latestBatch,
+}: {
+  initial: CompanyLite[];
+  total: number;
+  latestBatch: string;
+  aiEnabled?: boolean;
+}) {
   return (
     <>
       <div className="mx-auto max-w-[680px]">
         <SearchBox value="" readOnly />
-        <QuickChips f={EMPTY_FILTERS} quick={quickFilters(latestBatch)} />
       </div>
+      <QuickChips f={EMPTY_FILTERS} quick={quickFilters(latestBatch)} />
       <div className="mt-12 flex flex-wrap items-center gap-2 py-3">
         {FILTER_LABELS.map((l) => (
           <span
@@ -218,7 +288,17 @@ function useUniverse(data: CompanyLite[] | null) {
 
 const byCount = (m: Map<string, number>) => (a: string, b: string) => (m.get(b) ?? 0) - (m.get(a) ?? 0) || a.localeCompare(b);
 
-export function Explorer({ initial, total, latestBatch }: { initial: CompanyLite[]; total: number; latestBatch: string }) {
+export function Explorer({
+  initial,
+  total,
+  latestBatch,
+  aiEnabled,
+}: {
+  initial: CompanyLite[];
+  total: number;
+  latestBatch: string;
+  aiEnabled?: boolean;
+}) {
   const sp = useSearchParams();
   const spString = sp.toString();
   const [filters, setFilters] = useState<Filters>(() => parseFilters(new URLSearchParams(spString)));
@@ -226,6 +306,28 @@ export function Explorer({ initial, total, latestBatch }: { initial: CompanyLite
   const { data, error } = useCompanies();
   const universe = useUniverse(data);
   const quick = useMemo(() => quickFilters(latestBatch), [latestBatch]);
+  const [ai, setAi] = useState<AiState>({ status: "idle" });
+
+  const askAi = async () => {
+    const query = filters.q.trim();
+    if (query.length < 3) return;
+    setAi({ status: "loading" });
+    try {
+      const res = await fetch("/api/ai-search", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      const json = (await res.json()) as { filters?: Partial<Filters>; summary?: string; error?: string };
+      if (!res.ok || !json.filters) throw new Error(json.error ?? "AI search failed.");
+      const prev = filters;
+      setFilters({ ...EMPTY_FILTERS, ...json.filters });
+      setLimit(PAGE);
+      setAi({ status: "done", message: json.summary || query, prev });
+    } catch (e) {
+      setAi({ status: "error", message: e instanceof Error ? e.message : "AI search failed." });
+    }
+  };
 
   // URL changed from outside (nav link, back button) -> adopt it.
   const [seenSp, setSeenSp] = useState(spString);
@@ -281,9 +383,40 @@ export function Explorer({ initial, total, latestBatch }: { initial: CompanyLite
   return (
     <>
       <div className="mx-auto max-w-[680px]">
-        <SearchBox value={f.q} onChange={(q) => update({ q })} />
-        <QuickChips f={f} quick={quick} onPick={(q) => update(q.toggle(f))} />
+        <SearchBox
+          value={f.q}
+          onChange={(q) => {
+            update({ q });
+            if (ai.status !== "loading") setAi({ status: "idle" });
+          }}
+          onAsk={aiEnabled ? askAi : undefined}
+          ai={ai}
+        />
+        {ai.status === "done" && (
+          <div className="mt-3 flex items-center justify-center gap-2 text-[13px]">
+            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-brand-strong">
+              <Sparkles className="size-3.5 shrink-0" />
+              <span className="truncate">{ai.message}</span>
+            </span>
+            {ai.prev && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters(ai.prev!);
+                  setAi({ status: "idle" });
+                }}
+                className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-muted hover:text-ink"
+              >
+                <Undo2 className="size-3.5" /> Undo
+              </button>
+            )}
+          </div>
+        )}
+        {ai.status === "error" && <p className="mt-2 text-center text-[12.5px] text-down">{ai.message}</p>}
       </div>
+      <QuickChips f={f} quick={quick} onPick={(q) => update(q.toggle(f))}>
+        <SurpriseButton />
+      </QuickChips>
 
       {/* Filter row: sticks under the top bar while you scroll the grid */}
       <div className="sticky top-16 z-30 -mx-4 mt-12 bg-page/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
@@ -648,6 +781,7 @@ function ActiveChips({
   if (f.top) chips.push({ key: "top", label: "Top companies", remove: () => update({ top: false }) });
   if (f.remote) chips.push({ key: "remote", label: "Remote-friendly", remove: () => update({ remote: false }) });
   if (f.nonprofit) chips.push({ key: "nonprofit", label: "Nonprofit", remove: () => update({ nonprofit: false }) });
+  if (f.new) chips.push({ key: "new", label: "Just added", remove: () => update({ new: false }) });
   return (
     <>
       {chips.map((c) => (

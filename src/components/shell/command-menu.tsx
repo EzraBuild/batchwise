@@ -2,10 +2,11 @@
 
 import { Command } from "cmdk";
 import { Dialog } from "radix-ui";
-import { ArrowRight, Building2, CornerDownLeft, Layers, Search, Shapes, Tag } from "lucide-react";
+import { ArrowRight, Bookmark, Building2, CornerDownLeft, Dices, GitCompareArrows, Layers, Search, Shapes, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { CompanyLogo } from "@/components/ui/company-logo";
+import { useSurprise } from "@/components/ui/surprise-button";
 import { batchSlug, cn, slugify } from "@/lib/format";
 import { useCompanies } from "@/lib/use-companies";
 import { NAV, SHORTCUTS } from "./nav";
@@ -107,7 +108,14 @@ function Palette({ onDone }: { onDone: () => void }) {
   const batches = facets.batches.filter(match).slice(0, q ? 4 : 0);
   const industries = facets.industries.filter(match).slice(0, q ? 4 : 0);
   const tags = facets.tags.filter(match).slice(0, q ? 4 : 0);
-  const pages = [...NAV, ...SHORTCUTS].filter((p) => match(p.label));
+  const pages = [
+    ...NAV,
+    ...SHORTCUTS,
+    { href: "/saved", label: "Saved companies", icon: Bookmark },
+    { href: "/compare", label: "Compare companies", icon: GitCompareArrows },
+  ].filter((p) => match(p.label));
+  const surprise = useSurprise();
+  const showSurprise = match("Surprise me random");
 
   // Keep the top result selected as results change, so Enter always does something.
   const first = companies[0]
@@ -206,6 +214,21 @@ function Palette({ onDone }: { onDone: () => void }) {
                 <Tag className="size-4 text-muted" /> {t}
               </Command.Item>
             ))}
+          </Command.Group>
+        )}
+
+        {showSurprise && (
+          <Command.Group heading="Discover" className={groupCls}>
+            <Command.Item
+              value="surprise"
+              onSelect={async () => {
+                await surprise.go();
+                onDone();
+              }}
+              className={itemCls}
+            >
+              <Dices className="size-4 text-muted" /> Surprise me with a random company
+            </Command.Item>
           </Command.Group>
         )}
 
