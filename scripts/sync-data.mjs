@@ -151,6 +151,18 @@ async function main() {
     .filter((c) => c.slug && c.name && !seen.has(c.slug) && seen.add(c.slug))
     .sort((a, b) => b.batchOrder - a.batchOrder || a.name.localeCompare(b.name));
 
+  // The upstream timestamp changes every day; only rewrite (and so commit and
+  // redeploy) when the companies themselves changed.
+  try {
+    const previous = JSON.parse(await readFile(OUT, "utf8"));
+    if (JSON.stringify(previous.companies) === JSON.stringify(companies)) {
+      console.log(`No changes (${companies.length} companies).`);
+      return;
+    }
+  } catch {
+    // no previous snapshot: write a fresh one
+  }
+
   await mkdir(dirname(OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify({ updatedAt, source: SOURCE, companies }));
 
