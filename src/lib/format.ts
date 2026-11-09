@@ -50,6 +50,11 @@ export function batchShort(batch: string) {
   return m ? `${m[1]}${m[3]}` : batch;
 }
 
+/** YC's job board for a company. */
+export function jobsUrl(slug: string) {
+  return `https://www.ycombinator.com/companies/${slug}/jobs`;
+}
+
 export function hostname(url: string) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");

@@ -2,7 +2,7 @@ import type { Status } from "./types";
 
 export const SITE = {
   name: "Batchwise",
-  tagline: "Every YC startup, explained",
+  tagline: "Every YC startup, in one place",
   description:
     "Explore every company Y Combinator has funded: what they build, where they're based, how each batch did, and the trends behind them.",
 };
@@ -53,6 +53,14 @@ export type TeamSizeId = (typeof TEAM_SIZES)[number]["id"];
 export function teamSizeBucket(size: number | null): TeamSizeId | null {
   if (!size) return null;
   return TEAM_SIZES.find((b) => size >= b.min && size <= b.max)?.id ?? null;
+}
+
+/** A company counts as "just added" if YC listed it this many days before the sync. */
+export const NEW_WINDOW_DAYS = 30;
+
+export function isNewCompany(launchedAt: number | null, updatedAt: string) {
+  if (!launchedAt) return false;
+  return Date.parse(updatedAt) / 1000 - launchedAt < NEW_WINDOW_DAYS * 86400;
 }
 
 export const SEASON_ORDER = ["Winter", "Spring", "Summer", "Fall"] as const;

@@ -6,7 +6,7 @@ import { AI_TAGS, STATUSES } from "./constants";
 import { batchSlug, slugify } from "./format";
 import type { CompanyLite, Status } from "./types";
 
-type C = CompanyLite;
+type C = Omit<CompanyLite, "isNew">;
 
 export interface Datum {
   label: string;
