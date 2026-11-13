@@ -14,8 +14,9 @@ Not affiliated with Y Combinator. Data comes from YC's public directory via the 
 - **Just added**: companies YC listed in the last 30 days get a "New" badge and their own quick filter.
 - **Company profiles**: description, facts, open roles, subindustry trend, similar companies, batchmates.
 - **Overview, Batches, Industries, Trends** (top nav): charts and deep dives.
+- **Apply to YC** (`/apply`, the green pill in the top bar): a live countdown to the current on-time deadline, every application cycle since Winter 2025 with its source, estimates for the next three, a 17-step prep checklist that saves progress in the browser, how the process works, YC's standard deal, and what YC is funding right now. The pill's dot pulses while on-time applications are open and turns orange once only late applications are being read.
 - **Share previews and SEO**: generated Open Graph images for the site and every company, plus `sitemap.xml` (all 6k+ company pages) and `robots.txt`.
-- **Fresh data**: a GitHub Action re-syncs the YC directory daily and commits only when companies change, which redeploys the site.
+- **Fresh data**: a GitHub Action re-syncs the YC directory and the current application cycle (from ycombinator.com/apply) daily, and commits only when something changed, which redeploys the site.
 - **Ctrl/⌘ K** command palette, light theme, responsive down to phone width.
 
 ## AI search
@@ -48,12 +49,15 @@ Refresh the data snapshot (fetches about 11 MB from yc-oss and rewrites `src/dat
 
 ```bash
 pnpm sync
+pnpm sync:apply   # current YC application cycle -> src/data/yc-cycles.json
 ```
 
 ## How it's built
 
 ```
 scripts/sync-data.mjs      fetch + normalize the directory -> src/data/companies.json
+scripts/sync-apply.mjs     read the current cycle from ycombinator.com/apply -> src/data/yc-cycles.json
+src/lib/apply.ts           application cycles, estimates and deadline phases (shared by server and browser)
 src/lib/data.ts            server-only loader (parsed once per process) + lookups
 src/lib/stats.ts           pure aggregations, shared by server pages and the browser
 src/lib/lite.ts            compact wire format for the browser-side index

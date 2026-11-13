@@ -1,0 +1,80 @@
+{
+  "updatedAt": "2026-11-13T00:00:00.000Z",
+  "source": "https://www.ycombinator.com/apply",
+  "applyUrl": "https://apply.ycombinator.com/home",
+  "current": "Winter 2027",
+  "cycles": [
+    {
+      "batch": "Winter 2027",
+      "deadline": "2026-11-03T04:00:00.000Z",
+      "decisionsBy": "2026-12-11",
+      "interviews": "November and December",
+      "source": "yc",
+      "sourceUrl": "https://www.ycombinator.com/apply"
+    },
+    {
+      "batch": "Fall 2026",
+      "deadline": "2026-07-28T03:00:00.000Z",
+      "decisionsBy": "2026-08-28",
+      "interviews": "August and September",
+      "source": "yc",
+      "sourceUrl": "https://web.archive.org/web/20260703021412/https://www.ycombinator.com/apply"
+    },
+    {
+      "batch": "Summer 2026",
+      "deadline": "2026-05-05T03:00:00.000Z",
+      "decisionsBy": null,
+      "interviews": null,
+      "source": "reported",
+      "sourceUrl": "https://www.roundfunded.com/blogs/yc-batches-2026-dates-acceptance-rate"
+    },
+    {
+      "batch": "Spring 2026",
+      "deadline": "2026-02-10T04:00:00.000Z",
+      "decisionsBy": null,
+      "interviews": null,
+      "source": "reported",
+      "sourceUrl": "https://www.roundfunded.com/blogs/yc-batches-2026-dates-acceptance-rate"
+    },
+    {
+      "batch": "Winter 2026",
+      "deadline": "2025-11-11T04:00:00.000Z",
+      "decisionsBy": "2025-12-10",
+      "interviews": null,
+      "source": "yc",
+      "sourceUrl": "https://web.archive.org/web/20251202170953/https://www.ycombinator.com/apply"
+    },
+    {
+      "batch": "Fall 2025",
+      "deadline": "2025-08-05T03:00:00.000Z",
+      "decisionsBy": null,
+      "interviews": null,
+      "source": "reported",
+      "sourceUrl": "https://www.rebelfund.vc/blog-posts/yc-august-4-2025-fall-batch-deadline-checklist-ai-govtech-founders"
+    },
+    {
+      "batch": "Summer 2025",
+      "deadline": "2025-05-14T03:00:00.000Z",
+      "decisionsBy": "2025-06-11",
+      "interviews": null,
+      "source": "reported",
+      "sourceUrl": "https://www.reddit.com/r/ycombinator/comments/1k5ey0d/summer_25_megathread/"
+    },
+    {
+      "batch": "Spring 2025",
+      "deadline": "2025-02-12T04:00:00.000Z",
+      "decisionsBy": null,
+      "interviews": null,
+      "source": "yc",
+      "sourceUrl": "https://www.ycombinator.com/blog/announcing-yc-x25/"
+    },
+    {
+      "batch": "Winter 2025",
+      "deadline": "2024-11-13T04:00:00.000Z",
+      "decisionsBy": null,
+      "interviews": null,
+      "source": "yc",
+      "sourceUrl": "https://www.ycombinator.com/blog/yc-winter-2025-applications"
+    }
+  ]
+}

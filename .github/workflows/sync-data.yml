@@ -1,8 +1,10 @@
 name: Sync YC data
 
-# Refreshes src/data/companies.json from the public YC directory once a day.
+# Refreshes src/data/companies.json from the public YC directory once a day,
+# and src/data/yc-cycles.json (application deadlines) from ycombinator.com/apply.
 # A commit to main triggers a Vercel production deploy, so new companies
-# show up on the site (with "New" badges) without anyone touching the repo.
+# show up on the site (with "New" badges), and the Apply page stays current,
+# without anyone touching the repo.
 
 on:
   schedule:
@@ -27,19 +29,31 @@ jobs:
         with:
           node-version: 22
 
-      # The script only uses Node built-ins, so no install step is needed.
+      # The scripts only use Node built-ins, so no install step is needed.
       - name: Fetch and normalize the directory
         run: node scripts/sync-data.mjs
 
-      - name: Commit if the companies changed
+      # Never fails the job: if YC's page changes shape, it warns and keeps the old dates.
+      - name: Read the current YC application cycle
+        run: node scripts/sync-apply.mjs
+
+      - name: Commit if anything changed
         run: |
-          if git diff --quiet -- src/data/companies.json; then
+          if [ -z "$(git status --porcelain -- src/data/companies.json src/data/yc-cycles.json)" ]; then
             echo "Data unchanged; nothing to commit."
             exit 0
           fi
-          COUNT=$(node -e 'console.log(require("./src/data/companies.json").companies.length)')
+          MSG=""
+          if ! git diff --quiet -- src/data/companies.json; then
+            COUNT=$(node -e 'console.log(require("./src/data/companies.json").companies.length)')
+            MSG="${COUNT} companies"
+          fi
+          if ! git diff --quiet -- src/data/yc-cycles.json; then
+            BATCH=$(node -e 'console.log(require("./src/data/yc-cycles.json").current)')
+            MSG="${MSG:+$MSG, }${BATCH} application dates"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/companies.json
-          git commit -m "chore(data): sync YC directory (${COUNT} companies)"
+          git add src/data/companies.json src/data/yc-cycles.json
+          git commit -m "chore(data): sync YC directory (${MSG})"
           git push

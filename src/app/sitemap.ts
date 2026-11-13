@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/batches", 0.7),
     page("/industries", 0.7),
     page("/trends", 0.7),
+    page("/apply", 0.8, "daily"),
     page("/about", 0.3),
     ...getBatches().map((b) => page(`/batches/${b.slug}`, 0.6)),
     ...getIndustries().map((i) => page(`/industries/${i.slug}`, 0.6)),

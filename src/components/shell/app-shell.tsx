@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { Bookmark, GitCompareArrows, Menu, Search, X } from "lucide-react";
+import { Bookmark, GitCompareArrows, Menu, Rocket, Search, X } from "lucide-react";
 import { Suspense, useState } from "react";
+import { ApplyNavPill } from "@/components/apply/apply-status";
 import { CompareTray } from "@/components/lists/compare-tray";
 import { savedStore, useList } from "@/lib/lists";
 import { CommandMenuProvider, useCommandMenu } from "./command-menu";
@@ -83,6 +84,7 @@ function MobileMenu() {
           </Suspense>
           <div className="mt-2 border-t border-line pt-2">
             {[
+              { href: "/apply", label: "Apply to YC", icon: Rocket },
               ...SHORTCUTS,
               { href: "/saved", label: "Saved companies", icon: Bookmark },
               { href: "/compare", label: "Compare", icon: GitCompareArrows },
@@ -127,6 +129,7 @@ export function AppShell({
             </Suspense>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
+            <ApplyNavPill />
             <SavedLink />
             <SearchButton />
             <MobileMenu />
