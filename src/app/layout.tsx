@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { AppShell } from "@/components/shell/app-shell";
 import { SITE } from "@/lib/constants";
 import { getDataset } from "@/lib/data";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppShell total={num(companies.length)} updatedAt={formatDate(updatedAt)}>
           {children}
         </AppShell>
+        <Analytics />
       </body>
     </html>
   );
