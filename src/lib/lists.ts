@@ -83,6 +83,8 @@ function createListStore(key: string, max = Infinity): ListStore {
 
 export const savedStore = createListStore("batchwise:saved");
 export const compareStore = createListStore("batchwise:compare", 4);
+/** Checklist items ticked off on /apply. */
+export const prepStore = createListStore("batchwise:apply-prep");
 
 export function useList(store: ListStore) {
   return useSyncExternalStore(store.subscribe, store.get, store.getServer);
