@@ -17,6 +17,7 @@ Not affiliated with Y Combinator. Data comes from YC's public directory via the 
 - **Apply to YC** (`/apply`, the green pill in the top bar): a live countdown to the current on-time deadline, every application cycle since Winter 2025 with its source, estimates for the next three, a 17-step prep checklist that saves progress in the browser, how the process works, YC's standard deal, and what YC is funding right now. The pill's dot pulses while on-time applications are open and turns orange once only late applications are being read.
 - **Share previews and SEO**: generated Open Graph images for the site and every company, plus `sitemap.xml` (all 6k+ company pages) and `robots.txt`.
 - **Fresh data**: a GitHub Action re-syncs the YC directory and the current application cycle (from ycombinator.com/apply) daily, and commits only when something changed, which redeploys the site.
+- **Analytics**: Vercel Web Analytics counts page views without cookies. Turn it on once in the Vercel dashboard (project → Analytics → Enable).
 - **Ctrl/⌘ K** command palette, light theme, responsive down to phone width.
 
 ## AI search
