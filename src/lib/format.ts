@@ -45,9 +45,12 @@ export function batchSlug(batch: string) {
 }
 
 /** "Winter 2012" -> "W12", "Fall 2025" -> "F25" */
+/** YC's short batch names: W26, X26 (Spring), S26 (Summer), F26. */
 export function batchShort(batch: string) {
-  const m = /^(\w)\w+ (\d{2})(\d{2})$/.exec(batch);
-  return m ? `${m[1]}${m[3]}` : batch;
+  const m = /^(Winter|Spring|Summer|Fall) \d{2}(\d{2})$/.exec(batch);
+  if (!m) return batch;
+  const letter = { Winter: "W", Spring: "X", Summer: "S", Fall: "F" }[m[1] as "Winter" | "Spring" | "Summer" | "Fall"];
+  return `${letter}${m[2]}`;
 }
 
 /** YC's job board for a company. */
