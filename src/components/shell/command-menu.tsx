@@ -2,7 +2,7 @@
 
 import { Command } from "cmdk";
 import { Dialog } from "radix-ui";
-import { ArrowRight, Bookmark, Building2, CornerDownLeft, Dices, GitCompareArrows, Layers, Search, Shapes, Tag } from "lucide-react";
+import { ArrowRight, Bookmark, Building2, CornerDownLeft, Dices, GitCompareArrows, Layers, Rocket, Search, Shapes, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { CompanyLogo } from "@/components/ui/company-logo";
@@ -110,6 +110,7 @@ function Palette({ onDone }: { onDone: () => void }) {
   const tags = facets.tags.filter(match).slice(0, q ? 4 : 0);
   const pages = [
     ...NAV,
+    { href: "/apply", label: "Apply to YC: deadlines and checklist", icon: Rocket },
     ...SHORTCUTS,
     { href: "/saved", label: "Saved companies", icon: Bookmark },
     { href: "/compare", label: "Compare companies", icon: GitCompareArrows },
