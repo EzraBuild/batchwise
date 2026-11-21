@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowUpRight, Briefcase, Globe, MapPin, Star, Users } from "lucide-react";
 import { ColumnChart } from "@/components/charts/series-charts";
+import { OpenRoles, OpenRolesSkeleton } from "@/components/company/open-roles";
 import { CompanyLogo } from "@/components/ui/company-logo";
 import { AppliedToggle, CompareToggle, SaveButton } from "@/components/ui/list-buttons";
 import {
@@ -165,6 +167,12 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
               </div>
             )}
           </Card>
+
+          {c.hiring && (
+            <Suspense fallback={<OpenRolesSkeleton />}>
+              <OpenRoles c={c} />
+            </Suspense>
+          )}
 
           <Card>
             <CardHeader
