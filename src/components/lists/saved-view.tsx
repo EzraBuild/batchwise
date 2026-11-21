@@ -8,6 +8,7 @@ import { CardGrid, CompanyCard, SkeletonCards } from "@/components/explorer/resu
 import { num } from "@/lib/format";
 import { savedStore, useList } from "@/lib/lists";
 import { useCompanies } from "@/lib/use-companies";
+import { ListTabs } from "./list-tabs";
 
 export function SavedView() {
   const sp = useSearchParams();
@@ -42,6 +43,7 @@ export function SavedView() {
 
   return (
     <>
+      {!shared && <ListTabs active="saved" />}
       <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] sm:text-[30px]">

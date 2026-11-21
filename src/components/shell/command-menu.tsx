@@ -2,7 +2,7 @@
 
 import { Command } from "cmdk";
 import { Dialog } from "radix-ui";
-import { ArrowRight, Bookmark, Building2, CornerDownLeft, Dices, GitCompareArrows, Layers, Rocket, Search, Shapes, Tag } from "lucide-react";
+import { ArrowRight, Bookmark, Building2, CircleCheckBig, CornerDownLeft, Dices, GitCompareArrows, Layers, Rocket, Search, Shapes, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { CompanyLogo } from "@/components/ui/company-logo";
@@ -113,6 +113,7 @@ function Palette({ onDone }: { onDone: () => void }) {
     { href: "/apply", label: "Apply to YC: deadlines and checklist", icon: Rocket },
     ...SHORTCUTS,
     { href: "/saved", label: "Saved companies", icon: Bookmark },
+    { href: "/applied", label: "Applied: companies I applied to", icon: CircleCheckBig },
     { href: "/compare", label: "Compare companies", icon: GitCompareArrows },
   ].filter((p) => match(p.label));
   const surprise = useSurprise();
