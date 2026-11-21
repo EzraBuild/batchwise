@@ -7,13 +7,21 @@ import { batchShort } from "./format";
  *   /jobs/add?url=<job url>&title=<title>&text=<post text>
  * The user reviews it and presses "Add and draft". Doorknock never fetches the
  * link itself, so the whole post travels in `text` (at least 40 characters).
- * If the user isn't signed in, Doorknock's sign-in redirect keeps only `url`.
+ * Signed out, Doorknock wraps the whole link in /auth/sign-in?redirectTo=…
+ * and keeps the post only while that wrapped link is under 9,000 characters.
  */
 
 export const DOORKNOCK_URL = "https://doorknock.justsee.me";
 
-/** Keeps the whole link a comfortable size for any server (well under 16 KB once encoded). */
+/** Most posts fit whole; longer ones are cut, keeping the facts and the posting link. */
 const TEXT_BUDGET = 5000;
+/** Doorknock's limit is 9,000 for the wrapped sign-in link; this leaves room for encoding differences. */
+const MAX_WRAPPED = 8400;
+
+/** Length of the link once Doorknock wraps it in its sign-in redirect. */
+function wrappedLength(link: string) {
+  return `${DOORKNOCK_URL}/auth/sign-in?redirectTo=`.length + encodeURIComponent(link.slice(DOORKNOCK_URL.length)).length;
+}
 
 /** Markdown to readable plain text: no emphasis markers, links as "text (url)". */
 function plain(md: string) {
@@ -49,10 +57,19 @@ export function doorknockLink(
 
   const head = [`${job.title} at ${company.name} (YC ${company.batch})`, company.oneLiner ?? "", "", ...facts].join("\n").trim();
   const tail = `\n\nFull posting: ${job.url}`;
-  let body = plain(job.description);
-  const room = TEXT_BUDGET - head.length - tail.length - 2;
-  if (body.length > room) body = `${body.slice(0, Math.max(0, room - 1)).trimEnd()}…`;
-  const text = `${head}${body ? `\n\n${body}` : ""}${tail}`;
+  const full = plain(job.description);
+  const build = (len: number) => {
+    const body = full.length > len ? `${full.slice(0, Math.max(0, len - 1)).trimEnd()}…` : full;
+    const text = `${head}${body ? `\n\n${body}` : ""}${tail}`;
+    return `${DOORKNOCK_URL}/jobs/add?${new URLSearchParams({ url: job.url, title, text })}`;
+  };
 
-  return `${DOORKNOCK_URL}/jobs/add?${new URLSearchParams({ url: job.url, title, text })}`;
+  // Non-Latin text and emoji encode to 9+ characters each, so measure the encoded link, not the text.
+  let len = Math.min(full.length, Math.max(0, TEXT_BUDGET - head.length - tail.length - 2));
+  let link = build(len);
+  while (len > 0 && wrappedLength(link) > MAX_WRAPPED) {
+    len = Math.floor(len * 0.85);
+    link = build(len);
+  }
+  return link;
 }

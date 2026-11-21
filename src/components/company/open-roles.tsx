@@ -116,7 +116,7 @@ export async function OpenRoles({ c }: { c: Company }) {
         </p>
       )}
       <p className="mt-4 border-t border-line pt-3 text-[12px] text-muted">
-        Sign in to Doorknock before sending, so the full post comes through.
+        Send to Doorknock opens its Add a post page with the role filled in. Nothing is added until you press Add and draft.
       </p>
     </Card>
   );
