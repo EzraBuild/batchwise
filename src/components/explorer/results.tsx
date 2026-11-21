@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Star } from "lucide-react";
 import { CompanyLogo } from "@/components/ui/company-logo";
-import { CompareToggle, SaveButton } from "@/components/ui/list-buttons";
+import { AppliedFlag, CompareToggle, SaveButton } from "@/components/ui/list-buttons";
 import { StatusDot } from "@/components/ui/primitives";
 import { cn, jobsUrl } from "@/lib/format";
 import type { CompanyLite } from "@/lib/types";
@@ -72,6 +72,7 @@ export function CompanyCard({ c }: { c: CompanyLite }) {
         )}
         <span className="ml-auto flex shrink-0 items-center gap-1">
           <CompareToggle slug={c.slug} name={c.name} />
+          <AppliedFlag slug={c.slug} name={c.name} hiring={c.hiring} />
           {c.hiring && (
             <a
               href={jobsUrl(c.slug)}

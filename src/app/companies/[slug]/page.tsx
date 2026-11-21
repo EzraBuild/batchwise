@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Briefcase, Globe, MapPin, Star, Users } from "lucide-react";
 import { ColumnChart } from "@/components/charts/series-charts";
 import { CompanyLogo } from "@/components/ui/company-logo";
-import { CompareToggle, SaveButton } from "@/components/ui/list-buttons";
+import { AppliedToggle, CompareToggle, SaveButton } from "@/components/ui/list-buttons";
 import {
   Breadcrumbs,
   ButtonLink,
@@ -141,6 +141,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
             <SaveButton slug={c.slug} name={c.name} labeled />
             <CompareToggle slug={c.slug} name={c.name} labeled />
+            {c.hiring && <AppliedToggle slug={c.slug} name={c.name} labeled />}
           </div>
         </div>
       </header>
