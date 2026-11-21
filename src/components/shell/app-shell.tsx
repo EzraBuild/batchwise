@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { Bookmark, GitCompareArrows, Menu, Rocket, Search, X } from "lucide-react";
+import { Bookmark, CircleCheckBig, GitCompareArrows, Menu, Rocket, Search, X } from "lucide-react";
 import { Suspense, useState } from "react";
 import { ApplyNavPill } from "@/components/apply/apply-status";
 import { CompareTray } from "@/components/lists/compare-tray";
@@ -87,6 +87,7 @@ function MobileMenu() {
               { href: "/apply", label: "Apply to YC", icon: Rocket },
               ...SHORTCUTS,
               { href: "/saved", label: "Saved companies", icon: Bookmark },
+              { href: "/applied", label: "Applied", icon: CircleCheckBig },
               { href: "/compare", label: "Compare", icon: GitCompareArrows },
             ].map(({ href, label, icon: Icon }) => (
               <Link

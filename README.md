@@ -9,6 +9,7 @@ Not affiliated with Y Combinator. Data comes from YC's public directory via the 
 - **Home: search + company cards.** A hero with one big search bar and quick filters (All, Hiring now, Top companies, The AI wave, Just added, latest batch, Surprise me), then a 4-column grid of company cards. One row of filters (year, batch, industry, location, status, team size, tags, more) sticks under the nav while you scroll. Every option shows a live count, and the URL is shareable.
 - **Ask AI** (optional): describe what you want ("fintech startups in Africa that are hiring") and Claude turns it into filters. See *AI search* below.
 - **Save companies**: bookmark from any card or profile; your list lives in the browser and can be shared as a link (`/saved?ids=…`).
+- **Applied tracker**: tap **Applied** on a hiring company's card or profile once you've applied. The card keeps the flag, and `/applied` lists every application with its date, a link to the open roles, undo, and a CSV download. Stored in the browser, like Saved.
 - **Compare**: pick up to four companies from cards or profiles and see them side by side (`/compare?c=…`), with shared tags highlighted.
 - **Hiring links**: hiring companies link straight to their YC job board.
 - **Just added**: companies YC listed in the last 30 days get a "New" badge and their own quick filter.
