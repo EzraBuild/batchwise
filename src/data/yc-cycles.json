@@ -1,16 +1,24 @@
 {
-  "updatedAt": "2026-11-13T00:00:00.000Z",
+  "updatedAt": "2026-12-12T22:22:38.391Z",
   "source": "https://www.ycombinator.com/apply",
   "applyUrl": "https://apply.ycombinator.com/home",
-  "current": "Winter 2027",
+  "current": "Spring 2027",
   "cycles": [
+    {
+      "batch": "Spring 2027",
+      "deadline": "2027-02-16T04:00:00.000Z",
+      "decisionsBy": "2027-03-05",
+      "interviews": "February and March",
+      "source": "yc",
+      "sourceUrl": "https://www.ycombinator.com/apply"
+    },
     {
       "batch": "Winter 2027",
       "deadline": "2026-11-03T04:00:00.000Z",
       "decisionsBy": "2026-12-11",
       "interviews": "November and December",
       "source": "yc",
-      "sourceUrl": "https://www.ycombinator.com/apply"
+      "sourceUrl": "https://web.archive.org/web/20261103/https://www.ycombinator.com/apply"
     },
     {
       "batch": "Fall 2026",
