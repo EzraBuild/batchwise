@@ -1,22 +1,17 @@
 import type { NextConfig } from "next";
 
+// Set by the GitHub Pages workflow ("/batchwise"); empty when running locally.
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // A fully static site: `next build` writes every page to out/, which
+  // GitHub Pages serves as plain files. No server code runs in production.
+  output: "export",
+  basePath: basePath || undefined,
   // Lets you open the dev server from another device on your network.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
-  // The dataset is read with fs at runtime for on-demand company pages,
-  // so make sure it ships with every server function.
-  outputFileTracingIncludes: {
-    "/**": ["./src/data/companies.json", "./src/assets/fonts/*.ttf"],
-  },
-  // The explorer moved to the homepage; keep old links (and their filters) working.
-  async redirects() {
-    return [{ source: "/companies", destination: "/", permanent: true }];
-  },
-  images: {
-    remotePatterns: [{ protocol: "https", hostname: "bookface-images.s3.amazonaws.com" }],
-  },
+  // GitHub Pages can't resize images, so logos load straight from YC's CDN.
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {

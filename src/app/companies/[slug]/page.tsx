@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ArrowUpRight, Briefcase, Globe, MapPin, Star, Users } from "lucide-react";
 import { ColumnChart } from "@/components/charts/series-charts";
-import { OpenRoles, OpenRolesSkeleton } from "@/components/company/open-roles";
 import { CompanyLogo } from "@/components/ui/company-logo";
 import { AppliedToggle, CompareToggle, SaveButton } from "@/components/ui/list-buttons";
 import {
@@ -25,15 +23,11 @@ import { batchSlug, hostname, jobsUrl, num, pct, slugify } from "@/lib/format";
 import { countBy, isAI, statusCounts, top, trendEndYear } from "@/lib/stats";
 import type { Company } from "@/lib/types";
 
-/*
- * Prerender the companies people are most likely to open (top companies and
- * the latest batches). Every other profile renders on first request and is
- * then cached like a static page.
- */
+/* Every profile is written out at build time; the site is static (GitHub Pages). */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  const all = getCompanies();
-  const recent = new Set([...new Set(all.filter((c) => c.year).map((c) => c.batch))].slice(0, 4));
-  return all.filter((c) => c.topCompany || recent.has(c.batch)).map((c) => ({ slug: c.slug }));
+  return getCompanies().map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/companies/[slug]">): Promise<Metadata> {
@@ -167,12 +161,6 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
               </div>
             )}
           </Card>
-
-          {c.hiring && (
-            <Suspense fallback={<OpenRolesSkeleton />}>
-              <OpenRoles c={c} />
-            </Suspense>
-          )}
 
           <Card>
             <CardHeader

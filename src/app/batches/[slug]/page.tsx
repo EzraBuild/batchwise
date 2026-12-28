@@ -24,6 +24,8 @@ import { exploreHref } from "@/lib/filters";
 import { num, pct } from "@/lib/format";
 import { countBy, medianTeamSize, top } from "@/lib/stats";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getBatches().map((b) => ({ slug: b.slug }));
 }

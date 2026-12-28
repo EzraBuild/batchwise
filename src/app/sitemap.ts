@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { getBatches, getCompanies, getDataset, getIndustries } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
 
+// Written to a file at build time (the site is a static export).
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const lastModified = new Date(getDataset().updatedAt);
