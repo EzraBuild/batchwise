@@ -12,9 +12,6 @@
     "sync:apply": "node scripts/sync-apply.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.6.0",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/oidc": "^4.0.7",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.70.0",
@@ -24,8 +21,7 @@
     "react-dom": "19.3.0",
     "recharts": "^3.10.1",
     "server-only": "^0.0.1",
-    "tailwind-merge": "^3.7.0",
-    "zod": "^4.6.7"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

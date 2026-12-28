@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { runQuery } from "@/components/explorer/engine";
 import { Explorer, ExplorerFallback } from "@/components/explorer/explorer";
-import { aiSearchEnabled } from "@/lib/ai-search";
 import { getBatches, getCompanies, getDataset, toLite } from "@/lib/data";
 import { EMPTY_FILTERS } from "@/lib/filters";
 import { formatDate, num } from "@/lib/format";
@@ -14,7 +13,8 @@ export default function HomePage() {
   const latestBatch = (batches.find((b) => b.count >= 50) ?? batches[0]).batch;
   // First page of cards, server-rendered so the grid shows before the full index loads.
   const initial = runQuery(all.map(toLite), EMPTY_FILTERS).results.slice(0, 48);
-  const props = { initial, total: all.length, latestBatch, aiEnabled: aiSearchEnabled() };
+  // AI search needs a server, and this site is static (GitHub Pages), so it stays off.
+  const props = { initial, total: all.length, latestBatch, aiEnabled: false };
 
   return (
     <div className="relative">
