@@ -10,6 +10,7 @@ import { cn, jobsUrl, num } from "@/lib/format";
 import { compareStore, useList } from "@/lib/lists";
 import type { CompanyLite } from "@/lib/types";
 import { useCompanies } from "@/lib/use-companies";
+import { withBase } from "@/lib/site";
 
 function AddCompany({ data, exclude }: { data: CompanyLite[]; exclude: string[] }) {
   const [q, setQ] = useState("");
@@ -108,7 +109,7 @@ export function CompareView() {
   useEffect(() => {
     if (!synced.current) return;
     const qs = list.length ? `?c=${list.map(encodeURIComponent).join(",")}` : "";
-    if (window.location.search !== qs) window.history.replaceState(window.history.state, "", `/compare${qs}`);
+    if (window.location.search !== qs) window.history.replaceState(window.history.state, "", withBase(`/compare${qs}`));
   }, [list]);
 
   const companies = useMemo(() => {

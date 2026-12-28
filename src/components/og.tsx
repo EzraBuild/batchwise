@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { cacheLife } from "next/cache";
 
 /* Shared pieces for generated share images (next/og renders a subset of CSS: flexbox only). */
 
@@ -53,27 +52,4 @@ export function Footer({ right }: { right?: string }) {
       {right && <div style={{ fontSize: 24, color: C.muted }}>{right}</div>}
     </div>
   );
-}
-
-/** Cached forever once it succeeds; a failure throws, so it is retried next time instead of cached. */
-async function fetchLogo(url: string): Promise<string> {
-  "use cache";
-  cacheLife("max");
-  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`logo ${res.status}`);
-  const type = res.headers.get("content-type") ?? "image/png";
-  if (!/^image\/(png|jpe?g|gif|webp)/.test(type)) throw new Error(`logo type ${type}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  return `data:${type};base64,${buf.toString("base64")}`;
-}
-
-/** A broken or slow logo never breaks the image: callers fall back to initials. */
-export async function logoDataUrl(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    return await fetchLogo(url);
-  } catch (err) {
-    console.warn("[og] logo unavailable", url, err instanceof Error ? err.message : err);
-    return null;
-  }
 }

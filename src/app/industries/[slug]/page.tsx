@@ -13,6 +13,8 @@ import { exploreHref } from "@/lib/filters";
 import { num, pct } from "@/lib/format";
 import { byYear, countBy, isAI, statusCounts, tagTrends, top, trendEndYear } from "@/lib/stats";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getIndustries().map((i) => ({ slug: i.slug }));
 }

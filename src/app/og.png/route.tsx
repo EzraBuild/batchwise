@@ -1,13 +1,17 @@
 import { ImageResponse } from "next/og";
-import { C, Footer, OG_SIZE, ogOptions } from "@/components/og";
+import { C, Footer, ogOptions } from "@/components/og";
 import { getBatches, getCompanies } from "@/lib/data";
 import { num } from "@/lib/format";
 
-export const alt = "Batchwise: every YC startup, in one place";
-export const size = OG_SIZE;
-export const contentType = "image/png";
+/*
+ * The site's share image, written to out/og.png at build time. A route with a
+ * .png name (not the opengraph-image convention, which writes a file with no
+ * extension) so GitHub Pages serves it as image/png. Linked from the root
+ * layout's metadata.
+ */
+export const dynamic = "force-static";
 
-export default async function Image() {
+export async function GET() {
   const total = getCompanies().length;
   const batches = getBatches().length;
   return new ImageResponse(
