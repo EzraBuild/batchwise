@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { CardGrid, CompanyCard, SkeletonCards } from "@/components/explorer/results";
 import { num } from "@/lib/format";
 import { savedStore, useList } from "@/lib/lists";
+import { withBase } from "@/lib/site";
 import { useCompanies } from "@/lib/use-companies";
 import { ListTabs } from "./list-tabs";
 
@@ -29,7 +30,7 @@ export function SavedView() {
   }, [data, slugs]);
 
   const share = async () => {
-    const url = `${window.location.origin}/saved?ids=${encodeURIComponent(saved.join(","))}`;
+    const url = `${window.location.origin}${withBase("/saved")}?ids=${encodeURIComponent(saved.join(","))}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

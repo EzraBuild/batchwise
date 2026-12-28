@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { decodeIndex, type LiteIndex } from "./lite";
+import { withBase } from "./site";
 import type { CompanyLite } from "./types";
 
 let cache: CompanyLite[] | null = null;
@@ -10,7 +11,7 @@ let inflight: Promise<CompanyLite[]> | null = null;
 export function loadCompanies(): Promise<CompanyLite[]> {
   if (cache) return Promise.resolve(cache);
   if (!inflight) {
-    inflight = fetch("/api/companies")
+    inflight = fetch(withBase("/api/companies.json"))
       .then((r) => {
         if (!r.ok) throw new Error(`Failed to load companies (${r.status})`);
         return r.json() as Promise<LiteIndex>;
